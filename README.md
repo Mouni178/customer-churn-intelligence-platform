@@ -318,7 +318,7 @@ The project will emphasize:
 
 ## Project Status
 
-🚧 **Currently in Development**
+**Currently in Development**
 
 The initial implementation will focus on the telecommunications industry using the IBM Telco Customer Churn dataset.
 
