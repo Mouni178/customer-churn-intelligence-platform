@@ -99,3 +99,14 @@ def test_invalid_customer_data():
     )
 
     assert response.status_code == 422
+def test_prediction_history_endpoint():
+
+    response = client.get("/history")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert "total_predictions" in data
+    assert "history" in data
+    assert isinstance(data["history"], list)

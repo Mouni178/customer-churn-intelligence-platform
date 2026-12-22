@@ -6,7 +6,17 @@ import pandas as pd
 
 from fastapi import FastAPI, HTTPException
 
+from src.api.database import (
+    create_table,
+    save_prediction,
+    get_prediction_history
+)
+
 from src.api.schemas import CustomerData
+
+
+# Initialize prediction history database
+create_table()
 
 
 # Project paths
@@ -44,17 +54,15 @@ def health():
     }
 
 
+# Customer churn prediction
 @app.post("/predict")
 def predict_churn(customer: CustomerData):
 
     try:
-        # Convert customer input into DataFrame
         customer_df = pd.DataFrame([customer.model_dump()])
 
-        # Apply trained preprocessing pipeline
         processed_data = preprocessor.transform(customer_df)
 
-        # Predict churn probability
         probability = float(
             model.predict_proba(processed_data)[0][1]
         )
@@ -67,17 +75,27 @@ def predict_churn(customer: CustomerData):
         else:
             risk = "LOW"
 
-        # Business recommendation
+        # Business recommendations
         recommendations = {
             "HIGH": "Prioritize this customer for retention outreach.",
             "MEDIUM": "Monitor customer engagement and offer suitable support.",
             "LOW": "Continue regular customer engagement."
         }
 
+        recommendation = recommendations[risk]
+
+        # Save prediction in SQLite database
+        save_prediction(
+            churn_probability=probability,
+            risk_category=risk,
+            recommendation=recommendation
+        )
+
         return {
             "churn_probability": round(probability, 4),
             "risk_category": risk,
-            "recommendation": recommendations[risk]
+            "recommendation": recommendation,
+            "history_saved": True
         }
 
     except Exception as error:
@@ -85,6 +103,9 @@ def predict_churn(customer: CustomerData):
             status_code=500,
             detail=f"Prediction failed: {str(error)}"
         )
+
+
+# Customer prediction explanation using SHAP
 @app.post("/explain")
 def explain_customer(customer: CustomerData):
 
@@ -128,4 +149,34 @@ def explain_customer(customer: CustomerData):
         raise HTTPException(
             status_code=500,
             detail=f"Explanation failed: {str(error)}"
+        )
+
+
+# Retrieve prediction history
+@app.get("/history")
+def prediction_history():
+
+    try:
+        records = get_prediction_history()
+
+        history = []
+
+        for record in records:
+            history.append({
+                "id": record[0],
+                "prediction_date": record[1],
+                "churn_probability": record[2],
+                "risk_category": record[3],
+                "recommendation": record[4]
+            })
+
+        return {
+            "total_predictions": len(history),
+            "history": history
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not retrieve prediction history: {str(error)}"
         )

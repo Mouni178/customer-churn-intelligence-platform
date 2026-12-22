@@ -1,7 +1,9 @@
+
 import streamlit as st
 import requests
 import pandas as pd
 import plotly.express as px
+from pathlib import Path
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -9,11 +11,14 @@ import plotly.express as px
 
 st.set_page_config(
     page_title="Customer Churn Intelligence",
-    page_icon="",
+    page_icon="📊",
     layout="wide"
 )
 
 API_URL = "http://127.0.0.1:8000"
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "data/raw/Telco-Customer-Churn.csv"
 
 
 # --------------------------------------------------
@@ -22,7 +27,6 @@ API_URL = "http://127.0.0.1:8000"
 
 st.markdown("""
 <style>
-
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
@@ -52,7 +56,6 @@ div[data-testid="stMetric"] {
     padding: 20px;
     border-radius: 10px;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -74,14 +77,11 @@ st.markdown(
 st.divider()
 
 
-# --------------------------------------------------
+# ==================================================
 # CUSTOMER INPUT FORM
-# --------------------------------------------------
+# ==================================================
 
-st.markdown(
-    '<div class="section-title">Customer Information</div>',
-    unsafe_allow_html=True
-)
+st.markdown("## Customer Information")
 
 with st.form("customer_form"):
 
@@ -89,25 +89,13 @@ with st.form("customer_form"):
 
     with col1:
 
-        gender = st.selectbox(
-            "Gender",
-            ["Female", "Male"]
-        )
+        gender = st.selectbox("Gender", ["Female", "Male"])
 
-        senior_citizen = st.selectbox(
-            "Senior Citizen",
-            [0, 1]
-        )
+        senior_citizen = st.selectbox("Senior Citizen", [0, 1])
 
-        partner = st.selectbox(
-            "Partner",
-            ["Yes", "No"]
-        )
+        partner = st.selectbox("Partner", ["Yes", "No"])
 
-        dependents = st.selectbox(
-            "Dependents",
-            ["Yes", "No"]
-        )
+        dependents = st.selectbox("Dependents", ["Yes", "No"])
 
         tenure = st.number_input(
             "Tenure (months)",
@@ -118,10 +106,7 @@ with st.form("customer_form"):
 
     with col2:
 
-        phone_service = st.selectbox(
-            "Phone Service",
-            ["Yes", "No"]
-        )
+        phone_service = st.selectbox("Phone Service", ["Yes", "No"])
 
         multiple_lines = st.selectbox(
             "Multiple Lines",
@@ -187,15 +172,11 @@ with st.form("customer_form"):
 
     st.divider()
 
-    st.markdown(
-        '<div class="section-title">Billing Information</div>',
-        unsafe_allow_html=True
-    )
+    st.markdown("### Billing Information")
 
     col4, col5 = st.columns(2)
 
     with col4:
-
         monthly_charges = st.number_input(
             "Monthly Charges",
             min_value=0.0,
@@ -203,7 +184,6 @@ with st.form("customer_form"):
         )
 
     with col5:
-
         total_charges = st.number_input(
             "Total Charges",
             min_value=0.0,
@@ -216,9 +196,9 @@ with st.form("customer_form"):
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # PREDICTION AND EXPLAINABILITY
-# --------------------------------------------------
+# ==================================================
 
 if submitted:
 
@@ -263,66 +243,46 @@ if submitted:
             recommendation = result["recommendation"]
 
             st.divider()
-
             st.markdown("## Prediction Results")
-
-            # KPI cards
 
             col1, col2, col3 = st.columns(3)
 
             with col1:
-
                 st.metric(
                     "Churn Probability",
                     f"{probability * 100:.2f}%"
                 )
 
             with col2:
-
-                st.metric(
-                    "Risk Category",
-                    risk
-                )
+                st.metric("Risk Category", risk)
 
             with col3:
-
                 st.metric(
                     "Customer Status",
                     "Review Required" if risk != "LOW" else "Normal"
                 )
 
-            # Probability visualization
-
             st.markdown("### Churn Probability")
-
             st.progress(probability)
 
             st.caption(
                 f"Estimated probability of churn: {probability * 100:.2f}%"
             )
 
-            # Risk recommendation
-
             st.markdown("### Retention Recommendation")
 
             if risk == "HIGH":
-
                 st.error(recommendation)
 
             elif risk == "MEDIUM":
-
                 st.warning(recommendation)
 
             else:
-
                 st.success(recommendation)
 
-            # --------------------------------------------------
-            # SHAP EXPLAINABILITY
-            # --------------------------------------------------
+            # SHAP EXPLANATION
 
             st.divider()
-
             st.markdown("## Model Explainability")
 
             st.write(
@@ -355,43 +315,33 @@ if submitted:
                         impact = float(factor["impact"])
 
                         if shap_value > 0:
-
                             direction = "Increases churn prediction"
-
                         elif shap_value < 0:
-
                             direction = "Decreases churn prediction"
-
                         else:
-
                             direction = "No directional contribution"
 
                         with st.container(border=True):
 
                             st.markdown(f"**{feature}**")
-
                             st.write(direction)
 
                             st.caption(
-                                f"SHAP contribution: {shap_value:.5f}"
+                                f"SHAP contribution: {shap_value:.5f} "
+                                f"| Absolute impact: {impact:.5f}"
                             )
 
                 else:
-
                     st.info("No explanation factors were returned.")
 
             else:
-
                 st.warning(
-                    f"Prediction succeeded, but explanation failed: "
+                    "Prediction succeeded, but explanation failed: "
                     f"{explanation_response.text}"
                 )
 
         else:
-
-            st.error(
-                f"Prediction API error: {response.text}"
-            )
+            st.error(f"Prediction API error: {response.text}")
 
     except requests.exceptions.ConnectionError:
 
@@ -407,3 +357,463 @@ if submitted:
     except (KeyError, TypeError, ValueError) as error:
 
         st.error(f"Unexpected API response: {error}")
+
+
+# ==================================================
+# BUSINESS ANALYTICS DASHBOARD
+# ==================================================
+
+st.divider()
+
+st.markdown("# Business Analytics Dashboard")
+
+st.write(
+    "Explore customer churn patterns and identify customer segments "
+    "that may need retention attention."
+)
+
+
+@st.cache_data
+def load_business_data():
+
+    df = pd.read_csv(DATA_PATH)
+
+    df["ChurnFlag"] = df["Churn"].map({
+        "Yes": 1,
+        "No": 0
+    })
+
+    df["TenureGroup"] = pd.cut(
+        df["tenure"],
+        bins=[-1, 12, 24, 48, 72],
+        labels=[
+            "0-12 Months",
+            "13-24 Months",
+            "25-48 Months",
+            "49-72 Months"
+        ]
+    )
+
+    return df
+
+
+try:
+
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(
+            f"Dataset not found: {DATA_PATH}"
+        )
+
+    df = load_business_data()
+
+    total_customers = len(df)
+    churned_customers = int(df["ChurnFlag"].sum())
+    retained_customers = total_customers - churned_customers
+
+    churn_rate = (
+        churned_customers / total_customers
+    ) * 100
+
+    # KPI METRICS
+
+    st.markdown("## Customer Overview")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Customers", f"{total_customers:,}")
+    col2.metric("Churned Customers", f"{churned_customers:,}")
+    col3.metric("Retained Customers", f"{retained_customers:,}")
+    col4.metric("Overall Churn Rate", f"{churn_rate:.2f}%")
+
+    st.divider()
+
+    # CHURN DISTRIBUTION
+
+    st.markdown("## Customer Churn Distribution")
+
+    churn_distribution = (
+        df["Churn"]
+        .value_counts()
+        .rename_axis("Customer Status")
+        .reset_index(name="Customers")
+    )
+
+    fig = px.pie(
+        churn_distribution,
+        names="Customer Status",
+        values="Customers",
+        title="Churned vs Retained Customers",
+        hole=0.45
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    # GROUP ANALYSIS FUNCTION
+
+    def calculate_churn(group_column):
+
+        analysis = (
+            df.groupby(group_column, observed=False)["ChurnFlag"]
+            .agg(["count", "sum", "mean"])
+            .reset_index()
+        )
+
+        analysis.columns = [
+            "Category",
+            "Total Customers",
+            "Churned Customers",
+            "Churn Rate"
+        ]
+
+        analysis["Churn Rate"] *= 100
+
+        return analysis
+
+    # CONTRACT ANALYSIS
+
+    st.markdown("## Churn by Contract Type")
+
+    contract_analysis = calculate_churn("Contract")
+
+    fig = px.bar(
+        contract_analysis,
+        x="Category",
+        y="Churn Rate",
+        text="Churn Rate",
+        title="Customer Churn Rate by Contract",
+        labels={
+            "Category": "Contract Type",
+            "Churn Rate": "Churn Rate (%)"
+        }
+    )
+
+    fig.update_traces(texttemplate="%{text:.2f}%")
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.dataframe(
+        contract_analysis.round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # PAYMENT METHOD ANALYSIS
+
+    st.markdown("## Churn by Payment Method")
+
+    payment_analysis = calculate_churn("PaymentMethod")
+
+    fig = px.bar(
+        payment_analysis,
+        x="Category",
+        y="Churn Rate",
+        text="Churn Rate",
+        title="Customer Churn Rate by Payment Method",
+        labels={
+            "Category": "Payment Method",
+            "Churn Rate": "Churn Rate (%)"
+        }
+    )
+
+    fig.update_traces(texttemplate="%{text:.2f}%")
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.dataframe(
+        payment_analysis.round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # INTERNET SERVICE ANALYSIS
+
+    st.markdown("## Churn by Internet Service")
+
+    internet_analysis = calculate_churn("InternetService")
+
+    fig = px.bar(
+        internet_analysis,
+        x="Category",
+        y="Churn Rate",
+        text="Churn Rate",
+        title="Customer Churn Rate by Internet Service",
+        labels={
+            "Category": "Internet Service",
+            "Churn Rate": "Churn Rate (%)"
+        }
+    )
+
+    fig.update_traces(texttemplate="%{text:.2f}%")
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.dataframe(
+        internet_analysis.round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # TENURE ANALYSIS
+
+    st.markdown("## Churn by Customer Tenure")
+
+    tenure_analysis = calculate_churn("TenureGroup")
+
+    fig = px.bar(
+        tenure_analysis,
+        x="Category",
+        y="Churn Rate",
+        text="Churn Rate",
+        title="Customer Churn Rate by Tenure",
+        labels={
+            "Category": "Customer Tenure",
+            "Churn Rate": "Churn Rate (%)"
+        }
+    )
+
+    fig.update_traces(texttemplate="%{text:.2f}%")
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.dataframe(
+        tenure_analysis.round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # BUSINESS RECOMMENDATIONS
+
+    st.divider()
+
+    st.markdown("## Business Recommendations")
+
+    highest_contract = contract_analysis.loc[
+        contract_analysis["Churn Rate"].idxmax()
+    ]
+
+    highest_payment = payment_analysis.loc[
+        payment_analysis["Churn Rate"].idxmax()
+    ]
+
+    highest_internet = internet_analysis.loc[
+        internet_analysis["Churn Rate"].idxmax()
+    ]
+
+    highest_tenure = tenure_analysis.loc[
+        tenure_analysis["Churn Rate"].idxmax()
+    ]
+
+    st.warning(
+        f"**Contract:** {highest_contract['Category']} customers "
+        f"have the highest churn rate "
+        f"({highest_contract['Churn Rate']:.2f}%). "
+        "Consider investigating suitable long-term contract incentives."
+    )
+
+    st.warning(
+        f"**Payment:** {highest_payment['Category']} users "
+        f"have the highest churn rate "
+        f"({highest_payment['Churn Rate']:.2f}%). "
+        "Review the payment experience for this segment."
+    )
+
+    st.warning(
+        f"**Internet Service:** {highest_internet['Category']} customers "
+        f"have the highest churn rate "
+        f"({highest_internet['Churn Rate']:.2f}%). "
+        "Investigate service quality and customer satisfaction."
+    )
+
+    st.warning(
+        f"**Tenure:** {highest_tenure['Category']} customers "
+        f"have the highest churn rate "
+        f"({highest_tenure['Churn Rate']:.2f}%). "
+        "Consider improving early customer onboarding and engagement."
+    )
+
+    st.caption(
+        "These findings describe associations in the historical dataset. "
+        "They do not establish that a particular factor causes churn."
+    )
+
+except FileNotFoundError as error:
+
+    st.error(f"Business analytics dataset error: {error}")
+
+except Exception as error:
+
+    st.error(f"Could not load business analytics: {error}")
+
+
+# ==================================================
+# PREDICTION HISTORY DASHBOARD
+# ==================================================
+
+st.divider()
+
+st.markdown("# Prediction History Dashboard")
+
+st.write(
+    "Track previous customer churn predictions "
+    "stored in the SQLite database."
+)
+
+if st.button("Refresh Prediction History"):
+
+    st.rerun()
+
+
+try:
+
+    history_response = requests.get(
+        f"{API_URL}/history",
+        timeout=30
+    )
+
+    if history_response.status_code == 200:
+
+        history_data = history_response.json()
+
+        records = history_data.get("history", [])
+
+        if records:
+
+            history_df = pd.DataFrame(records)
+
+            # Convert probability into percentage
+            history_df["churn_probability"] = (
+                history_df["churn_probability"] * 100
+            )
+
+            # KPI METRICS
+
+            total_predictions = len(history_df)
+
+            high_risk = (
+                history_df["risk_category"] == "HIGH"
+            ).sum()
+
+            medium_risk = (
+                history_df["risk_category"] == "MEDIUM"
+            ).sum()
+
+            low_risk = (
+                history_df["risk_category"] == "LOW"
+            ).sum()
+
+            st.markdown("## Prediction Overview")
+
+            col1, col2, col3, col4 = st.columns(4)
+
+            col1.metric(
+                "Total Predictions",
+                total_predictions
+            )
+
+            col2.metric(
+                "High Risk",
+                int(high_risk)
+            )
+
+            col3.metric(
+                "Medium Risk",
+                int(medium_risk)
+            )
+
+            col4.metric(
+                "Low Risk",
+                int(low_risk)
+            )
+
+            st.divider()
+
+            # RISK DISTRIBUTION
+
+            st.markdown("## Risk Distribution")
+
+            risk_distribution = (
+                history_df["risk_category"]
+                .value_counts()
+                .reset_index()
+            )
+
+            risk_distribution.columns = [
+                "Risk Category",
+                "Number of Predictions"
+            ]
+
+            fig = px.pie(
+                risk_distribution,
+                names="Risk Category",
+                values="Number of Predictions",
+                title="Customer Risk Distribution",
+                hole=0.45
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+            # CHURN PROBABILITY ANALYSIS
+
+            st.markdown("## Churn Probability Analysis")
+
+            fig = px.bar(
+                history_df,
+                x="id",
+                y="churn_probability",
+                color="risk_category",
+                title="Churn Probability by Prediction",
+                labels={
+                    "id": "Prediction ID",
+                    "churn_probability": "Churn Probability (%)",
+                    "risk_category": "Risk Category"
+                }
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+            # PREDICTION HISTORY TABLE
+
+            st.markdown("## Previous Predictions")
+
+            display_history = history_df.rename(columns={
+                "id": "Prediction ID",
+                "prediction_date": "Prediction Date",
+                "churn_probability": "Churn Probability (%)",
+                "risk_category": "Risk Category",
+                "recommendation": "Recommendation"
+            })
+
+            st.dataframe(
+                display_history.round({
+                    "Churn Probability (%)": 2
+                }),
+                use_container_width=True,
+                hide_index=True
+            )
+
+        else:
+
+            st.info(
+                "No prediction history available. "
+                "Make your first customer prediction to see records here."
+            )
+
+    else:
+
+        st.warning(
+            f"Could not retrieve prediction history: "
+            f"{history_response.text}"
+        )
+
+except requests.exceptions.ConnectionError:
+
+    st.warning(
+        "Cannot connect to the prediction history API. "
+        "Please check whether FastAPI is running."
+    )
+
+except requests.exceptions.RequestException as error:
+
+    st.error(f"History request failed: {error}")

@@ -1,15 +1,21 @@
-# Python environment
-.venv/
-venv/
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
 
 # Environment variables
 .env
+.env.*
 
-# Data files
-data/raw/*
-data/processed/*
+# Data
+data/
+*.db
+*.sqlite
+*.sqlite3
 
 # Generated artifacts
 artifacts/
@@ -17,6 +23,12 @@ artifacts/
 # Jupyter
 .ipynb_checkpoints/
 
+# Docker
+.docker/
+
 # OS files
 .DS_Store
 Thumbs.db
+
+# Testing
+.pytest_cache/
