@@ -1,236 +1,148 @@
 # Customer Churn Intelligence & Retention Platform
 
-An industry-oriented AI-powered platform designed to predict customer churn, analyze customer behavior, identify retention risks, and generate actionable business insights across multiple subscription-based industries.
+An end-to-end machine learning application that predicts customer churn, explains prediction results, tracks customer risk, and provides actionable business insights to support customer retention.
 
-**Domains:** Machine Learning | Deep Learning | Predictive Analytics | Explainable AI | Business Intelligence
+## Project Overview
 
----
+Customer churn is a major challenge for subscription-based businesses. This project uses machine learning to identify customers who are likely to discontinue a service.
 
-## Overview
+The platform currently implements a complete **Telecom Customer Churn** workflow using the IBM Telco Customer Churn dataset.
 
-Customer churn is a significant business challenge across subscription-based industries.
+It combines machine learning, explainable AI, business analytics, REST API development, and an interactive dashboard.
 
-Telecommunication providers, streaming platforms, and SaaS companies continuously face the challenge of retaining existing customers.
+## Key Features
 
-This project aims to develop a generalized Customer Intelligence Platform that uses Machine Learning, Deep Learning, and Explainable AI to identify customers at risk of leaving and help businesses make data-driven retention decisions.
+### 1. Data Analysis and Preprocessing
+- Data inspection and quality checks.
+- Missing-value handling and duplicate removal.
+- Exploratory Data Analysis (EDA).
+- Categorical encoding and numerical scaling.
+- Stratified train-test splitting.
+- Prevention of data leakage through training-only preprocessing.
 
-Unlike a traditional churn prediction model, this platform is designed to support multiple industries through industry-specific data processing, feature engineering, predictive models, and business analytics.
+### 2. Machine Learning Models
 
-## Supported Industries
+Four machine learning algorithms are implemented and evaluated:
 
-The platform will be developed incrementally to support three major industries.
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- XGBoost
 
-### 1. Telecommunications
-
-Analyze customer subscription patterns and identify customers likely to discontinue telecom services.
-
-Potential features:
-- Customer tenure
-- Monthly charges
-- Contract type
-- Internet and phone services
-- Payment methods
-- Customer support interactions
-
-Initial dataset: IBM Telco Customer Churn Dataset.
-
-### 2. Streaming Platforms
-
-Analyze subscriber engagement and viewing behavior to identify customers likely to cancel subscriptions.
-
-Potential features:
-- Subscription type
-- Viewing duration
-- Login frequency
-- Content engagement
-- Subscription duration
-- Renewal history
-- Monthly subscription charges
-
-Target applications include Netflix, JioHotstar, Amazon Prime Video, and Spotify.
-
-### 3. Software as a Service (SaaS)
-
-Analyze customer product usage and subscription behavior to identify potential customer cancellations.
-
-Potential features:
-- Product usage frequency
-- Active days
-- Feature adoption
-- Subscription plan
-- Customer support interactions
-- Renewal history
-- Account activity
-
-## Core Objectives
-
-- Develop industry-specific customer churn prediction models.
-- Perform comprehensive customer behavior analysis.
-- Identify high-risk customer segments.
-- Predict individual customer churn probabilities.
-- Compare traditional Machine Learning and Deep Learning models.
-- Explain predictions using Explainable AI.
-- Generate actionable business intelligence insights.
-- Develop an interactive analytics platform.
-- Expose prediction capabilities through REST APIs.
-- Build a scalable and modular application architecture.
-
-## Technical Architecture
-
-```text
-              CUSTOMER DATA
-                    |
-                    v
-             INDUSTRY SELECTION
-                    |
-          -----------------------
-          |          |          |
-          v          v          v
-        TELECOM   STREAMING    SaaS
-          |          |          |
-          -----------------------
-                    |
-                    v
-             DATA VALIDATION
-                    |
-                    v
-             DATA PREPROCESSING
-                    |
-                    v
-             FEATURE ENGINEERING
-                    |
-                    v
-          -------------------------
-          |                       |
-          v                       v
-    MACHINE LEARNING         DEEP LEARNING
-          |                       |
-          -------------------------
-                    |
-                    v
-             MODEL EVALUATION
-                    |
-                    v
-             CHURN PREDICTION
-                    |
-                    v
-            SHAP EXPLAINABILITY
-                    |
-                    v
-              FASTAPI BACKEND
-                    |
-                    v
-           STREAMLIT DASHBOARD
-                    |
-                    v
-             BUSINESS INSIGHTS
-```
-
-## Machine Learning
-
-The following classification algorithms will be implemented and evaluated:
-
-1. Logistic Regression
-2. Decision Tree
-3. Random Forest
-4. XGBoost
-
-### Model Evaluation
-
-Models will be evaluated using:
-
+Models are compared using:
 - Accuracy
 - Precision
 - Recall
 - F1-score
-- Confusion Matrix
 - ROC-AUC
-- Precision-Recall AUC
 
-Class imbalance, data leakage, and appropriate validation strategies will be considered during model development.
+### 3. Explainable AI
 
-## Deep Learning
+SHAP (SHapley Additive exPlanations) is used to:
+- Understand global feature importance.
+- Explain individual customer predictions.
+- Identify factors influencing churn predictions.
 
-A Neural Network will be implemented for customer churn prediction.
+### 4. Customer Risk Prediction
 
-Topics covered:
+The application predicts churn probability and categorizes customers into:
 
-- Neural network architecture
-- Forward propagation
-- Backpropagation
-- Activation functions
-- Loss functions
-- Optimizers
-- Regularization
-- Training and validation
-- Overfitting prevention
+- **LOW:** Lower predicted churn risk.
+- **MEDIUM:** Moderate predicted churn risk.
+- **HIGH:** Higher predicted churn risk.
 
-The Neural Network will be evaluated against traditional Machine Learning models.
+It also provides retention recommendations based on the predicted risk category.
 
-## Explainable AI
+### 5. Business Intelligence Dashboard
 
-SHAP (SHapley Additive exPlanations) will be integrated to improve model interpretability.
+The Streamlit dashboard provides:
+- Total customer count.
+- Churned and retained customer counts.
+- Overall churn rate.
+- Churn analysis by contract type.
+- Churn analysis by payment method.
+- Churn analysis by internet service.
+- Customer tenure analysis.
+- Prediction history and risk distribution.
 
-Planned capabilities:
+### 6. REST API
 
-- Global feature importance
-- Individual prediction explanations
-- Feature contribution analysis
-- Customer-level churn explanations
-- Visualization of factors influencing predictions
+Built using FastAPI.
 
-## Business Intelligence
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | API welcome message |
+| `/health` | GET | API health status |
+| `/predict` | POST | Predict customer churn |
+| `/explain` | POST | Explain an individual prediction |
+| `/history` | GET | Retrieve prediction history |
 
-The platform will provide business-oriented insights, including:
+Interactive API documentation is available through Swagger UI.
 
-- Overall customer churn rate
-- Customer retention analysis
-- High-risk customer identification
-- Customer segmentation
-- Subscription behavior analysis
-- Revenue at risk estimation where supported by available data
-- Industry-specific retention insights
+### 7. Prediction History
 
-The system will focus on translating predictive results into understandable business insights.
+SQLite is used to store prediction records, including:
+- Prediction ID
+- Prediction date
+- Churn probability
+- Risk category
+- Retention recommendation
 
-## Application Development
+### 8. Docker Support
 
-### Streamlit Dashboard
+The FastAPI application is containerized using Docker.
 
-The interactive dashboard will include:
+The Docker image has been built and tested locally. Health checks and prediction requests have been verified inside the container.
 
-1. Business Overview
-2. Customer Behavior Analytics
-3. Individual Customer Churn Prediction
-4. Model Performance Comparison
-5. Explainable AI Dashboard
-6. Industry-Specific Business Insights
+---
 
-### FastAPI Backend
+## Model Performance
 
-The backend will provide:
+The following results were obtained on the telecom test dataset.
 
-- REST API endpoints
-- Customer churn prediction
-- Model loading and inference
-- Input validation
-- Error handling
-- API documentation
+| Model | Accuracy | Precision | Recall | F1-score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 73.81% | 50.43% | 78.34% | 61.36% | 84.16% |
+| Decision Tree | 75.51% | 52.70% | 75.67% | 62.13% | 83.20% |
+| Random Forest | 75.51% | 52.57% | 79.69% | 63.34% | 84.20% |
+| XGBoost | 80.27% | 66.00% | 52.94% | 58.75% | 84.38% |
+
+**Model selection:** Random Forest is used by the current application because it achieved the highest recall and F1-score among the evaluated models. This supports identifying a larger proportion of customers who may churn.
+
+XGBoost achieved the highest accuracy, precision, and ROC-AUC. Model selection depends on business priorities and retention costs.
+
+## Business Insights
+
+Analysis of the telecom dataset identified several customer segments with higher observed churn rates:
+
+| Customer Segment | Churn Rate |
+|---|---:|
+| Month-to-month contracts | 42.71% |
+| Electronic check payments | 45.29% |
+| Fiber optic internet | 41.89% |
+| Tenure of 0–12 months | 47.44% |
+
+These are statistical associations in the dataset, not proof of causation.
+
+Potential business actions include improving new-customer onboarding, investigating payment experience, and monitoring customer satisfaction.
+
+---
 
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
 | Programming | Python |
-| Data Analysis | Pandas, NumPy |
-| Visualization | Matplotlib, Seaborn |
+| Data Processing | Pandas, NumPy |
+| Visualization | Matplotlib, Seaborn, Plotly |
 | Machine Learning | Scikit-learn, XGBoost |
-| Deep Learning | PyTorch |
 | Explainable AI | SHAP |
-| Backend | FastAPI |
+| API Development | FastAPI, Pydantic |
 | Frontend | Streamlit |
+| Database | SQLite |
+| Model Persistence | Joblib |
+| Containerization | Docker |
 | Testing | Pytest |
-| Deployment | Docker, Cloud |
 | Version Control | Git, GitHub |
 
 ## Project Structure
@@ -238,96 +150,175 @@ The backend will provide:
 ```text
 customer-churn-intelligence-platform/
 │
+├── app/
+│   └── streamlit_app.py
+│
 ├── data/
 │   ├── raw/
 │   └── processed/
 │
-├── notebooks/
-│   ├── 01_data_understanding.ipynb
-│   ├── 02_exploratory_data_analysis.ipynb
-│   ├── 03_data_preprocessing.ipynb
-│   ├── 04_machine_learning.ipynb
-│   ├── 05_deep_learning.ipynb
-│   └── 06_model_explainability.ipynb
+├── artifacts/
+│   ├── eda/
+│   ├── models/
+│   ├── preprocessing/
+│   ├── explainability/
+│   └── business_insights/
 │
 ├── src/
+│   ├── analytics/
+│   ├── api/
 │   ├── data/
+│   ├── evaluation/
+│   ├── explainability/
 │   ├── features/
-│   ├── models/
-│   └── evaluation/
-│
-├── models/
-│
-├── api/
-│
-├── dashboard/
+│   └── models/
 │
 ├── tests/
+│   ├── test_api.py
+│   └── test_database.py
 │
+├── .dockerignore
+├── .gitignore
+├── Dockerfile
 ├── requirements.txt
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
-## Development Roadmap
+## Installation and Setup
 
-| Phase | Development |
-|---|---|
-| Phase 1 | Project understanding and environment setup |
-| Phase 2 | Telecom dataset exploration and EDA |
-| Phase 3 | Data preprocessing and feature engineering |
-| Phase 4 | Traditional Machine Learning |
-| Phase 5 | Deep Learning |
-| Phase 6 | Explainable AI |
-| Phase 7 | FastAPI backend |
-| Phase 8 | Streamlit dashboard |
-| Phase 9 | Testing and Docker integration |
-| Phase 10 | Deployment and documentation |
-| Phase 11 | Streaming industry implementation |
-| Phase 12 | SaaS industry implementation |
+### Prerequisites
 
-## Industry-Level Engineering Practices
+- Python 3.11
+- Git
+- Docker Desktop (for containerized execution)
 
-The project will emphasize:
+### 1. Clone the Repository
 
-- Modular and reusable code
-- Reproducible experiments
-- Data validation
-- Leakage prevention
-- Appropriate model evaluation
-- Hyperparameter optimization
-- Model versioning
-- API testing
-- Error handling
-- Logging
-- Containerization
-- Technical documentation
+```bash
+git clone https://github.com/Mouni178/customer-churn-intelligence-platform.git
 
-## Final Deliverables
+cd customer-churn-intelligence-platform
+```
 
-- Multi-industry customer churn prediction platform
-- Trained and evaluated ML models
-- Deep Learning implementation
-- Explainable AI visualizations
-- Customer analytics dashboard
-- FastAPI prediction service
-- Docker configuration
-- Deployed application
-- Architecture documentation
-- Project demonstration
+### 2. Create a Virtual Environment
 
-## Project Status
+```bash
+python -m venv .venv
+```
 
-**Currently in Development**
+Activate it on Windows:
 
-The initial implementation will focus on the telecommunications industry using the IBM Telco Customer Churn dataset.
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-Streaming and SaaS implementations will be developed in subsequent stages.
+### 3. Install Dependencies
 
-Experimental results, model performance metrics, visualizations, and deployment information will be documented as the project progresses.
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Prepare the Dataset
+
+Download the IBM Telco Customer Churn dataset and place the CSV file at:
+
+```text
+data/raw/Telco-Customer-Churn.csv
+```
+
+### 5. Start the FastAPI Backend
+
+```bash
+python -m uvicorn src.api.main:app --reload
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 6. Start the Streamlit Dashboard
+
+Open another terminal, activate the virtual environment, and run:
+
+```bash
+python -m streamlit run app/streamlit_app.py
+```
+
+Dashboard:
+
+```text
+http://localhost:8501
+```
+
+## Docker Execution
+
+Build the Docker image:
+
+```bash
+docker build -t customer-churn-platform .
+```
+
+Run the container:
+
+```bash
+docker run -d -p 8000:8000 --name churn-api customer-churn-platform
+```
+
+Check the API:
+
+```text
+http://localhost:8000/health
+```
+
+Swagger documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+## Running Tests
+
+Run the automated test suite:
+
+```bash
+python -m pytest -v
+```
+
+The current test suite covers API endpoints, input validation, prediction history, and database operations.
+
+## Current Project Status
+
+### Implemented
+- Telecom data preprocessing and EDA.
+- Four machine learning models.
+- Model evaluation and comparison.
+- SHAP explainability.
+- Churn probability and risk classification.
+- Business analytics.
+- FastAPI backend.
+- Streamlit dashboard.
+- SQLite prediction history.
+- Automated tests.
+- Docker image build and local API verification.
+
+### Future Enhancements
+- Cloud deployment.
+- Deep learning model experimentation.
+- Streaming-service churn prediction.
+- SaaS customer churn prediction.
+- Model monitoring and retraining pipeline.
+- Advanced retention recommendation strategies.
+
+These enhancements are planned and are not part of the current implemented version.
 
 ## Author
 
-**Mounika Potthalam**
+**Potthalam Mounika**
 
-Machine Learning | Deep Learning | AI Engineering | Predictive Analytics | Explainable AI
+B.Tech – Computer Science and Engineering (Artificial Intelligence and Machine Learning)
+
+GitHub: [Mouni178](https://github.com/Mouni178)
+
+LinkedIn: [Mounika Potthalam](https://www.linkedin.com/in/mounika-potthalam-30b69731b/)
