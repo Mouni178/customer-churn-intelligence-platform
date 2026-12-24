@@ -18,7 +18,7 @@ st.set_page_config(
 API_URL = "http://127.0.0.1:8000"
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "data/raw/Telco-Customer-Churn.csv"
+DATA_PATH = ROOT / "data" / "raw" / "Telco-Customer-Churn.csv"
 
 
 # --------------------------------------------------
@@ -27,6 +27,7 @@ DATA_PATH = ROOT / "data/raw/Telco-Customer-Churn.csv"
 
 st.markdown("""
 <style>
+
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
@@ -50,12 +51,39 @@ st.markdown("""
     margin-top: 20px;
 }
 
+/* Metric cards */
+
 div[data-testid="stMetric"] {
-    background-color: #F8FAFC;
+    background-color: #FFFFFF !important;
     border: 1px solid #E2E8F0;
     padding: 20px;
     border-radius: 10px;
 }
+
+/* Metric labels */
+
+div[data-testid="stMetricLabel"],
+div[data-testid="stMetricLabel"] p,
+div[data-testid="stMetricLabel"] label {
+    color: #334155 !important;
+    font-weight: 600 !important;
+}
+
+/* Metric values */
+
+div[data-testid="stMetricValue"],
+div[data-testid="stMetricValue"] div,
+div[data-testid="stMetricValue"] p {
+    color: #111827 !important;
+    font-weight: 700 !important;
+}
+
+/* Metric delta */
+
+div[data-testid="stMetricDelta"] {
+    color: #334155 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -192,7 +220,7 @@ with st.form("customer_form"):
 
     submitted = st.form_submit_button(
         "Predict Customer Churn",
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -243,7 +271,10 @@ if submitted:
             recommendation = result["recommendation"]
 
             st.divider()
+
             st.markdown("## Prediction Results")
+
+            # PREDICTION METRICS
 
             col1, col2, col3 = st.columns(3)
 
@@ -254,7 +285,10 @@ if submitted:
                 )
 
             with col2:
-                st.metric("Risk Category", risk)
+                st.metric(
+                    "Risk Category",
+                    risk
+                )
 
             with col3:
                 st.metric(
@@ -262,12 +296,18 @@ if submitted:
                     "Review Required" if risk != "LOW" else "Normal"
                 )
 
+            # PROBABILITY BAR
+
             st.markdown("### Churn Probability")
+
             st.progress(probability)
 
             st.caption(
-                f"Estimated probability of churn: {probability * 100:.2f}%"
+                f"Estimated probability of churn: "
+                f"{probability * 100:.2f}%"
             )
+
+            # RETENTION RECOMMENDATION
 
             st.markdown("### Retention Recommendation")
 
@@ -280,9 +320,12 @@ if submitted:
             else:
                 st.success(recommendation)
 
+            # ------------------------------------------
             # SHAP EXPLANATION
+            # ------------------------------------------
 
             st.divider()
+
             st.markdown("## Model Explainability")
 
             st.write(
@@ -316,14 +359,17 @@ if submitted:
 
                         if shap_value > 0:
                             direction = "Increases churn prediction"
+
                         elif shap_value < 0:
                             direction = "Decreases churn prediction"
+
                         else:
                             direction = "No directional contribution"
 
                         with st.container(border=True):
 
                             st.markdown(f"**{feature}**")
+
                             st.write(direction)
 
                             st.caption(
@@ -332,15 +378,18 @@ if submitted:
                             )
 
                 else:
+
                     st.info("No explanation factors were returned.")
 
             else:
+
                 st.warning(
                     "Prediction succeeded, but explanation failed: "
                     f"{explanation_response.text}"
                 )
 
         else:
+
             st.error(f"Prediction API error: {response.text}")
 
     except requests.exceptions.ConnectionError:
@@ -407,22 +456,27 @@ try:
     df = load_business_data()
 
     total_customers = len(df)
+
     churned_customers = int(df["ChurnFlag"].sum())
+
     retained_customers = total_customers - churned_customers
 
     churn_rate = (
         churned_customers / total_customers
     ) * 100
 
-    # KPI METRICS
+    # CUSTOMER OVERVIEW
 
     st.markdown("## Customer Overview")
 
     col1, col2, col3, col4 = st.columns(4)
 
     col1.metric("Total Customers", f"{total_customers:,}")
+
     col2.metric("Churned Customers", f"{churned_customers:,}")
+
     col3.metric("Retained Customers", f"{retained_customers:,}")
+
     col4.metric("Overall Churn Rate", f"{churn_rate:.2f}%")
 
     st.divider()
@@ -446,7 +500,7 @@ try:
         hole=0.45
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     # GROUP ANALYSIS FUNCTION
 
@@ -488,11 +542,12 @@ try:
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
-    st.plotly_chart(fig, use_container_width=True)
+
+    st.plotly_chart(fig, width="stretch")
 
     st.dataframe(
         contract_analysis.round(2),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -515,11 +570,12 @@ try:
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
-    st.plotly_chart(fig, use_container_width=True)
+
+    st.plotly_chart(fig, width="stretch")
 
     st.dataframe(
         payment_analysis.round(2),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -542,11 +598,12 @@ try:
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
-    st.plotly_chart(fig, use_container_width=True)
+
+    st.plotly_chart(fig, width="stretch")
 
     st.dataframe(
         internet_analysis.round(2),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -569,11 +626,12 @@ try:
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
-    st.plotly_chart(fig, use_container_width=True)
+
+    st.plotly_chart(fig, width="stretch")
 
     st.dataframe(
         tenure_analysis.round(2),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -655,7 +713,6 @@ st.write(
 )
 
 if st.button("Refresh Prediction History"):
-
     st.rerun()
 
 
@@ -677,11 +734,12 @@ try:
             history_df = pd.DataFrame(records)
 
             # Convert probability into percentage
+
             history_df["churn_probability"] = (
                 history_df["churn_probability"] * 100
             )
 
-            # KPI METRICS
+            # PREDICTION OVERVIEW
 
             total_predictions = len(history_df)
 
@@ -746,10 +804,7 @@ try:
                 hole=0.45
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            st.plotly_chart(fig, width="stretch")
 
             # CHURN PROBABILITY ANALYSIS
 
@@ -768,10 +823,7 @@ try:
                 }
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            st.plotly_chart(fig, width="stretch")
 
             # PREDICTION HISTORY TABLE
 
@@ -789,7 +841,7 @@ try:
                 display_history.round({
                     "Churn Probability (%)": 2
                 }),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 
