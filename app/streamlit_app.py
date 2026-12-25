@@ -5,9 +5,9 @@ import pandas as pd
 import plotly.express as px
 from pathlib import Path
 
-# --------------------------------------------------
+# ==================================================
 # PAGE CONFIGURATION
-# --------------------------------------------------
+# ==================================================
 
 st.set_page_config(
     page_title="Customer Churn Intelligence",
@@ -21,76 +21,125 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "raw" / "Telco-Customer-Churn.csv"
 
 
-# --------------------------------------------------
+# ==================================================
 # CUSTOM CSS
-# --------------------------------------------------
+# ==================================================
 
 st.markdown("""
 <style>
+
+/* MAIN APPLICATION */
+.stApp {
+    background-color: #0E1117;
+    color: #FFFFFF;
+}
 
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
 }
 
+/* ALL HEADINGS */
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4,
+.stApp h5,
+.stApp h6 {
+    color: #FFFFFF !important;
+}
+
+/* GENERAL TEXT */
+.stApp p,
+.stApp span,
+.stApp label,
+.stApp li {
+    color: #FFFFFF;
+}
+
+/* HEADER */
 .main-title {
     font-size: 32px;
     font-weight: 700;
-    color: #1E293B;
+    color: #FFFFFF !important;
 }
 
 .subtitle {
     font-size: 16px;
-    color: #64748B;
+    color: #CBD5E1 !important;
 }
 
-.section-title {
-    font-size: 22px;
+/* DIVIDERS */
+hr {
+    border-color: #334155 !important;
+}
+
+/* INPUT LABELS */
+.stSelectbox label,
+.stNumberInput label {
+    color: #FFFFFF !important;
     font-weight: 600;
-    color: #1E293B;
-    margin-top: 20px;
 }
 
-/* Metric cards */
+/* INPUT FIELDS */
+.stSelectbox div[data-baseweb="select"],
+.stNumberInput input {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+}
 
+/* DROPDOWN TEXT */
+div[data-baseweb="popover"] *,
+div[data-baseweb="menu"] * {
+    color: #000000 !important;
+}
+
+/* ==========================================
+   GLOBAL METRIC CARD STYLING
+   Applies to all three dashboards
+   ========================================== */
+
+
+/* METRIC CARDS */
 div[data-testid="stMetric"] {
     background-color: #FFFFFF !important;
-    border: 1px solid #E2E8F0;
-    padding: 20px;
-    border-radius: 10px;
+    border: 1px solid #CBD5E1 !important;
+    padding: 20px !important;
+    border-radius: 10px !important;
 }
 
-/* Metric labels */
-
-div[data-testid="stMetricLabel"],
-div[data-testid="stMetricLabel"] p,
-div[data-testid="stMetricLabel"] label {
-    color: #334155 !important;
-    font-weight: 600 !important;
-}
-
-/* Metric values */
-
-div[data-testid="stMetricValue"],
-div[data-testid="stMetricValue"] div,
-div[data-testid="stMetricValue"] p {
-    color: #111827 !important;
+/* FORCE ALL METRIC LABEL TEXT TO BE VISIBLE */
+div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] [data-testid="stMetricLabel"],
+div[data-testid="stMetric"] [data-testid="stMetricLabel"] *,
+div[data-testid="stMetric"] [data-testid="stMetricLabel"] p,
+div[data-testid="stMetric"] [data-testid="stMetricLabel"] span {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: block !important;
+    font-size: 16px !important;
     font-weight: 700 !important;
 }
 
-/* Metric delta */
-
-div[data-testid="stMetricDelta"] {
-    color: #334155 !important;
+/* FORCE ALL METRIC VALUES TO BE VISIBLE */
+div[data-testid="stMetric"] [data-testid="stMetricValue"],
+div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    font-weight: 700 !important;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
+# ==================================================
 # HEADER
-# --------------------------------------------------
+# ==================================================
 
 st.markdown(
     '<div class="main-title">Customer Churn Intelligence Platform</div>',
@@ -119,11 +168,15 @@ with st.form("customer_form"):
 
         gender = st.selectbox("Gender", ["Female", "Male"])
 
-        senior_citizen = st.selectbox("Senior Citizen", [0, 1])
+        senior_citizen = st.selectbox(
+            "Senior Citizen", [0, 1]
+        )
 
         partner = st.selectbox("Partner", ["Yes", "No"])
 
-        dependents = st.selectbox("Dependents", ["Yes", "No"])
+        dependents = st.selectbox(
+            "Dependents", ["Yes", "No"]
+        )
 
         tenure = st.number_input(
             "Tenure (months)",
@@ -134,7 +187,9 @@ with st.form("customer_form"):
 
     with col2:
 
-        phone_service = st.selectbox("Phone Service", ["Yes", "No"])
+        phone_service = st.selectbox(
+            "Phone Service", ["Yes", "No"]
+        )
 
         multiple_lines = st.selectbox(
             "Multiple Lines",
@@ -184,8 +239,7 @@ with st.form("customer_form"):
         )
 
         paperless_billing = st.selectbox(
-            "Paperless Billing",
-            ["Yes", "No"]
+            "Paperless Billing", ["Yes", "No"]
         )
 
         payment_method = st.selectbox(
@@ -205,6 +259,7 @@ with st.form("customer_form"):
     col4, col5 = st.columns(2)
 
     with col4:
+
         monthly_charges = st.number_input(
             "Monthly Charges",
             min_value=0.0,
@@ -212,6 +267,7 @@ with st.form("customer_form"):
         )
 
     with col5:
+
         total_charges = st.number_input(
             "Total Charges",
             min_value=0.0,
@@ -225,7 +281,7 @@ with st.form("customer_form"):
 
 
 # ==================================================
-# PREDICTION AND EXPLAINABILITY
+# PREDICTION RESULTS
 # ==================================================
 
 if submitted:
@@ -274,8 +330,6 @@ if submitted:
 
             st.markdown("## Prediction Results")
 
-            # PREDICTION METRICS
-
             col1, col2, col3 = st.columns(3)
 
             with col1:
@@ -285,18 +339,13 @@ if submitted:
                 )
 
             with col2:
-                st.metric(
-                    "Risk Category",
-                    risk
-                )
+                st.metric("Risk Category", risk)
 
             with col3:
                 st.metric(
                     "Customer Status",
                     "Review Required" if risk != "LOW" else "Normal"
                 )
-
-            # PROBABILITY BAR
 
             st.markdown("### Churn Probability")
 
@@ -306,8 +355,6 @@ if submitted:
                 f"Estimated probability of churn: "
                 f"{probability * 100:.2f}%"
             )
-
-            # RETENTION RECOMMENDATION
 
             st.markdown("### Retention Recommendation")
 
@@ -320,11 +367,9 @@ if submitted:
             else:
                 st.success(recommendation)
 
-            # ------------------------------------------
-            # SHAP EXPLANATION
-            # ------------------------------------------
-
             st.divider()
+
+            # SHAP EXPLANATION
 
             st.markdown("## Model Explainability")
 
@@ -459,7 +504,9 @@ try:
 
     churned_customers = int(df["ChurnFlag"].sum())
 
-    retained_customers = total_customers - churned_customers
+    retained_customers = (
+        total_customers - churned_customers
+    )
 
     churn_rate = (
         churned_customers / total_customers
@@ -471,13 +518,25 @@ try:
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Total Customers", f"{total_customers:,}")
+    col1.metric(
+        "Total Customers",
+        f"{total_customers:,}"
+    )
 
-    col2.metric("Churned Customers", f"{churned_customers:,}")
+    col2.metric(
+        "Churned Customers",
+        f"{churned_customers:,}"
+    )
 
-    col3.metric("Retained Customers", f"{retained_customers:,}")
+    col3.metric(
+        "Retained Customers",
+        f"{retained_customers:,}"
+    )
 
-    col4.metric("Overall Churn Rate", f"{churn_rate:.2f}%")
+    col4.metric(
+        "Overall Churn Rate",
+        f"{churn_rate:.2f}%"
+    )
 
     st.divider()
 
@@ -497,17 +556,21 @@ try:
         names="Customer Status",
         values="Customers",
         title="Churned vs Retained Customers",
-        hole=0.45
+        hole=0.45,
+        template="plotly_white"
     )
 
     st.plotly_chart(fig, width="stretch")
 
-    # GROUP ANALYSIS FUNCTION
+    # CHURN ANALYSIS FUNCTION
 
     def calculate_churn(group_column):
 
         analysis = (
-            df.groupby(group_column, observed=False)["ChurnFlag"]
+            df.groupby(
+                group_column,
+                observed=False
+            )["ChurnFlag"]
             .agg(["count", "sum", "mean"])
             .reset_index()
         )
@@ -538,7 +601,8 @@ try:
         labels={
             "Category": "Contract Type",
             "Churn Rate": "Churn Rate (%)"
-        }
+        },
+        template="plotly_white"
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
@@ -566,7 +630,8 @@ try:
         labels={
             "Category": "Payment Method",
             "Churn Rate": "Churn Rate (%)"
-        }
+        },
+        template="plotly_white"
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
@@ -594,7 +659,8 @@ try:
         labels={
             "Category": "Internet Service",
             "Churn Rate": "Churn Rate (%)"
-        }
+        },
+        template="plotly_white"
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
@@ -622,7 +688,8 @@ try:
         labels={
             "Category": "Customer Tenure",
             "Churn Rate": "Churn Rate (%)"
-        }
+        },
+        template="plotly_white"
     )
 
     fig.update_traces(texttemplate="%{text:.2f}%")
@@ -733,13 +800,9 @@ try:
 
             history_df = pd.DataFrame(records)
 
-            # Convert probability into percentage
-
             history_df["churn_probability"] = (
                 history_df["churn_probability"] * 100
             )
-
-            # PREDICTION OVERVIEW
 
             total_predictions = len(history_df)
 
@@ -754,6 +817,8 @@ try:
             low_risk = (
                 history_df["risk_category"] == "LOW"
             ).sum()
+
+            # PREDICTION OVERVIEW
 
             st.markdown("## Prediction Overview")
 
@@ -801,7 +866,8 @@ try:
                 names="Risk Category",
                 values="Number of Predictions",
                 title="Customer Risk Distribution",
-                hole=0.45
+                hole=0.45,
+                template="plotly_white"
             )
 
             st.plotly_chart(fig, width="stretch")
@@ -820,22 +886,25 @@ try:
                     "id": "Prediction ID",
                     "churn_probability": "Churn Probability (%)",
                     "risk_category": "Risk Category"
-                }
+                },
+                template="plotly_white"
             )
 
             st.plotly_chart(fig, width="stretch")
 
-            # PREDICTION HISTORY TABLE
+            # HISTORY TABLE
 
             st.markdown("## Previous Predictions")
 
-            display_history = history_df.rename(columns={
-                "id": "Prediction ID",
-                "prediction_date": "Prediction Date",
-                "churn_probability": "Churn Probability (%)",
-                "risk_category": "Risk Category",
-                "recommendation": "Recommendation"
-            })
+            display_history = history_df.rename(
+                columns={
+                    "id": "Prediction ID",
+                    "prediction_date": "Prediction Date",
+                    "churn_probability": "Churn Probability (%)",
+                    "risk_category": "Risk Category",
+                    "recommendation": "Recommendation"
+                }
+            )
 
             st.dataframe(
                 display_history.round({
