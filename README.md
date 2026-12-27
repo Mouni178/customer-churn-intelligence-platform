@@ -1,14 +1,27 @@
 # Customer Churn Intelligence & Retention Platform
 
-An end-to-end machine learning application that predicts customer churn, explains prediction results, tracks customer risk, and provides actionable business insights to support customer retention.
+An end-to-end machine learning application that predicts customer churn, explains individual predictions using SHAP, tracks customer risk, and provides actionable business insights to support customer retention.
+
+The platform currently implements a complete telecom customer churn workflow using the IBM Telco Customer Churn dataset.
 
 ## Project Overview
 
-Customer churn is a major challenge for subscription-based businesses. This project uses machine learning to identify customers who are likely to discontinue a service.
+Customer churn is a major challenge for subscription-based businesses. This project uses machine learning to identify customers who may discontinue a service.
 
+<<<<<<< HEAD
 The platform implements a complete **Telecom Customer Churn** workflow using the IBM Telco Customer Churn dataset.
+=======
+The application combines:
+>>>>>>> f02f75d4780a1086bc15ad70d263247f7ee3af7b
 
-It combines machine learning, explainable AI, business analytics, REST API development, and an interactive dashboard.
+- Data preprocessing and exploratory data analysis.
+- Machine learning model development and evaluation.
+- Explainable AI using SHAP.
+- Customer churn probability and risk classification.
+- Business intelligence dashboards.
+- REST API development using FastAPI.
+- Prediction history management using SQLite.
+- Docker-based API execution.
 
 ## Key Features
 
@@ -18,18 +31,18 @@ It combines machine learning, explainable AI, business analytics, REST API devel
 - Exploratory Data Analysis (EDA).
 - Categorical encoding and numerical scaling.
 - Stratified train-test splitting.
-- Prevention of data leakage through training-only preprocessing.
+- Training-only preprocessing to prevent data leakage.
 
 ### 2. Machine Learning Models
 
-Four machine learning algorithms are implemented and evaluated:
+Four algorithms are implemented and evaluated:
 
 - Logistic Regression
 - Decision Tree
 - Random Forest
 - XGBoost
 
-Models are compared using:
+Evaluation metrics:
 - Accuracy
 - Precision
 - Recall
@@ -45,13 +58,13 @@ SHAP (SHapley Additive exPlanations) is used to:
 
 ### 4. Customer Risk Prediction
 
-The application predicts churn probability and categorizes customers into:
+Customers are classified into three risk categories:
 
-- **LOW:** Lower predicted churn risk.
-- **MEDIUM:** Moderate predicted churn risk.
-- **HIGH:** Higher predicted churn risk.
+- **LOW:** Predicted churn probability below 40%.
+- **MEDIUM:** Predicted churn probability from 40% to below 70%.
+- **HIGH:** Predicted churn probability of 70% or above.
 
-It also provides retention recommendations based on the predicted risk category.
+The application also provides retention recommendations based on the predicted risk category.
 
 ### 5. Business Intelligence Dashboard
 
@@ -77,22 +90,24 @@ Built using FastAPI.
 | `/explain` | POST | Explain an individual prediction |
 | `/history` | GET | Retrieve prediction history |
 
-Interactive API documentation is available through Swagger UI.
+Interactive API documentation is available through Swagger UI at `/docs`.
 
 ### 7. Prediction History
 
-SQLite is used to store prediction records, including:
-- Prediction ID
-- Prediction date
-- Churn probability
-- Risk category
-- Retention recommendation
+SQLite stores prediction records, including:
+- Prediction ID.
+- Prediction date.
+- Churn probability.
+- Risk category.
+- Retention recommendation.
 
 ### 8. Docker Support
 
-The FastAPI application is containerized using Docker.
+The FastAPI backend is containerized using Docker.
 
-The Docker image has been built and tested locally. Health checks and prediction requests have been verified inside the container.
+The Docker image has been built and tested locally. API health checks, prediction requests, and prediction history retrieval have been verified inside the container.
+
+Docker currently provides the API backend; the Streamlit dashboard is run separately.
 
 ---
 
@@ -107,13 +122,13 @@ The following results were obtained on the telecom test dataset.
 | Random Forest | 75.51% | 52.57% | 79.69% | 63.34% | 84.20% |
 | XGBoost | 80.27% | 66.00% | 52.94% | 58.75% | 84.38% |
 
-**Model selection:** Random Forest is used by the current application because it achieved the highest recall and F1-score among the evaluated models. This supports identifying a larger proportion of customers who may churn.
+**Model selection:** Random Forest is used by the current application because it achieved the highest recall and F1-score among the evaluated models.
 
-XGBoost achieved the highest accuracy, precision, and ROC-AUC. Model selection depends on business priorities and retention costs.
+XGBoost achieved the highest accuracy, precision, and ROC-AUC. The choice of model depends on business priorities and the relative costs of missed churners and unnecessary retention outreach.
 
 ## Business Insights
 
-Analysis of the telecom dataset identified several customer segments with higher observed churn rates:
+Analysis of the telecom dataset identified several customer segments with higher observed churn rates.
 
 | Customer Segment | Churn Rate |
 |---|---:|
@@ -122,7 +137,7 @@ Analysis of the telecom dataset identified several customer segments with higher
 | Fiber optic internet | 41.89% |
 | Tenure of 0–12 months | 47.44% |
 
-These are statistical associations in the dataset, not proof of causation.
+These results represent statistical associations in the dataset, not proof of causation.
 
 Potential business actions include improving new-customer onboarding, investigating payment experience, and monitoring customer satisfaction.
 
@@ -207,7 +222,7 @@ cd customer-churn-intelligence-platform
 python -m venv .venv
 ```
 
-Activate it on Windows:
+Activate on Windows:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -216,7 +231,13 @@ Activate it on Windows:
 ### 3. Install Dependencies
 
 ```bash
+<<<<<<< HEAD
 python -m pip install -r requirements.txt
+=======
+python -m pip install --upgrade pip
+
+pip install -r requirements.txt
+>>>>>>> f02f75d4780a1086bc15ad70d263247f7ee3af7b
 ```
 
 ### 4. Prepare the Dataset
@@ -227,6 +248,11 @@ Download the IBM Telco Customer Churn dataset and place the CSV file at:
 data/raw/Telco-Customer-Churn.csv
 ```
 
+<<<<<<< HEAD
+=======
+The dataset is not included in the repository.
+
+>>>>>>> f02f75d4780a1086bc15ad70d263247f7ee3af7b
 ### 5. Generate Preprocessing Artifacts
 
 Run the feature engineering pipeline:
@@ -235,7 +261,25 @@ Run the feature engineering pipeline:
 python src/features/build_features.py
 ```
 
+<<<<<<< HEAD
 This generates the training and testing feature matrices, target files, and preprocessing object.
+=======
+This generates:
+
+```text
+data/processed/features/
+├── X_train.npz
+├── X_test.npz
+├── y_train.csv
+└── y_test.csv
+```
+
+It also saves the fitted preprocessing object:
+
+```text
+artifacts/preprocessing/preprocessor.joblib
+```
+>>>>>>> f02f75d4780a1086bc15ad70d263247f7ee3af7b
 
 ### 6. Train the Random Forest Model
 
@@ -243,9 +287,21 @@ This generates the training and testing feature matrices, target files, and prep
 python src/models/train_random_forest.py
 ```
 
+<<<<<<< HEAD
 This trains the model and saves the trained model and evaluation artifacts.
 
 Ensure the required model and preprocessing artifacts exist before starting the API.
+=======
+This generates:
+
+```text
+artifacts/models/random_forest.joblib
+```
+
+The evaluation directory contains model metrics, a confusion matrix, and an ROC curve.
+
+**Important:** Generate the preprocessing and model artifacts before starting the API or building the Docker image.
+>>>>>>> f02f75d4780a1086bc15ad70d263247f7ee3af7b
 
 ### 7. Start the FastAPI Backend
 
@@ -259,6 +315,15 @@ API documentation:
 http://127.0.0.1:8000/docs
 ```
 
+<<<<<<< HEAD
+=======
+Health check:
+
+```text
+http://127.0.0.1:8000/health
+```
+
+>>>>>>> f02f75d4780a1086bc15ad70d263247f7ee3af7b
 ### 8. Start the Streamlit Dashboard
 
 Open another terminal, activate the virtual environment, and run:
@@ -273,21 +338,29 @@ Dashboard:
 http://localhost:8501
 ```
 
+The dashboard uses the FastAPI backend configured in the application.
+
+---
+
 ## Docker Execution
 
-Build the Docker image:
+First, ensure that the dataset and required model artifacts have been generated.
+
+### Build the Docker Image
 
 ```bash
 docker build -t customer-churn-platform .
 ```
 
-Run the container:
+### Run the Container
 
 ```bash
 docker run -d -p 8000:8000 --name churn-api customer-churn-platform
 ```
 
-Check the API:
+### Verify the API
+
+Health check:
 
 ```text
 http://localhost:8000/health
@@ -299,7 +372,23 @@ Swagger documentation:
 http://localhost:8000/docs
 ```
 
+<<<<<<< HEAD
 The Docker image runs the FastAPI backend. The Streamlit dashboard is started separately.
+=======
+### Stop the Container
+
+```bash
+docker stop churn-api
+```
+
+### Remove the Container
+
+```bash
+docker rm churn-api
+```
+
+---
+>>>>>>> f02f75d4780a1086bc15ad70d263247f7ee3af7b
 
 ## Running Tests
 
@@ -309,7 +398,7 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-The current test suite covers API endpoints, input validation, prediction history, and database operations.
+The test suite covers API endpoints, input validation, prediction history, and database operations.
 
 ## Current Project Status
 
@@ -342,8 +431,27 @@ These enhancements are planned and are not part of the current implemented versi
 
 **Potthalam Mounika**
 
-B.Tech – Computer Science and Engineering (Artificial Intelligence and Machine Learning)
+B.Tech – Computer Science and Engineering  
+Artificial Intelligence and Machine Learning
 
-GitHub: [Mouni178](https://github.com/Mouni178)
+GitHub: https://github.com/Mouni178
 
-LinkedIn: [Mounika Potthalam](https://www.linkedin.com/in/mounika-potthalam-30b69731b/)
+LinkedIn: https://www.linkedin.com/in/mounika-potthalam-30b69731b/
+```
+
+### Important: Two checks before publishing
+
+1. Your README says Python 3.14, matching your Docker image and pinned scikit-learn version. Verify your `requirements.txt` supports that environment.
+2. Your API imports SHAP at startup, so SHAP must be installed even when someone only wants to use `/predict`.
+
+### Next step
+
+Let's verify your README's training instructions actually work from a clean state.
+
+Run:
+
+```powershell
+python src\features\build_features.py
+```
+
+Send me the final output. We'll validate the setup before updating GitHub.
