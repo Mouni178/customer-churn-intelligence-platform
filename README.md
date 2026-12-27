@@ -6,7 +6,7 @@ An end-to-end machine learning application that predicts customer churn, explain
 
 Customer churn is a major challenge for subscription-based businesses. This project uses machine learning to identify customers who are likely to discontinue a service.
 
-The platform currently implements a complete **Telecom Customer Churn** workflow using the IBM Telco Customer Churn dataset.
+The platform implements a complete **Telecom Customer Churn** workflow using the IBM Telco Customer Churn dataset.
 
 It combines machine learning, explainable AI, business analytics, REST API development, and an interactive dashboard.
 
@@ -162,6 +162,7 @@ customer-churn-intelligence-platform/
 │   ├── models/
 │   ├── preprocessing/
 │   ├── explainability/
+│   ├── evaluation/
 │   └── business_insights/
 │
 ├── src/
@@ -188,7 +189,7 @@ customer-churn-intelligence-platform/
 
 ### Prerequisites
 
-- Python 3.11
+- Python 3.14
 - Git
 - Docker Desktop (for containerized execution)
 
@@ -215,7 +216,7 @@ Activate it on Windows:
 ### 3. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 4. Prepare the Dataset
@@ -226,7 +227,27 @@ Download the IBM Telco Customer Churn dataset and place the CSV file at:
 data/raw/Telco-Customer-Churn.csv
 ```
 
-### 5. Start the FastAPI Backend
+### 5. Generate Preprocessing Artifacts
+
+Run the feature engineering pipeline:
+
+```bash
+python src/features/build_features.py
+```
+
+This generates the training and testing feature matrices, target files, and preprocessing object.
+
+### 6. Train the Random Forest Model
+
+```bash
+python src/models/train_random_forest.py
+```
+
+This trains the model and saves the trained model and evaluation artifacts.
+
+Ensure the required model and preprocessing artifacts exist before starting the API.
+
+### 7. Start the FastAPI Backend
 
 ```bash
 python -m uvicorn src.api.main:app --reload
@@ -238,7 +259,7 @@ API documentation:
 http://127.0.0.1:8000/docs
 ```
 
-### 6. Start the Streamlit Dashboard
+### 8. Start the Streamlit Dashboard
 
 Open another terminal, activate the virtual environment, and run:
 
@@ -278,6 +299,8 @@ Swagger documentation:
 http://localhost:8000/docs
 ```
 
+The Docker image runs the FastAPI backend. The Streamlit dashboard is started separately.
+
 ## Running Tests
 
 Run the automated test suite:
@@ -291,6 +314,7 @@ The current test suite covers API endpoints, input validation, prediction histor
 ## Current Project Status
 
 ### Implemented
+
 - Telecom data preprocessing and EDA.
 - Four machine learning models.
 - Model evaluation and comparison.
@@ -304,6 +328,7 @@ The current test suite covers API endpoints, input validation, prediction histor
 - Docker image build and local API verification.
 
 ### Future Enhancements
+
 - Cloud deployment.
 - Deep learning model experimentation.
 - Streaming-service churn prediction.
