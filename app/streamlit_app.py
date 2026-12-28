@@ -15,7 +15,7 @@ st.set_page_config(
     layout="wide"
 )
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = "https://customer-churn-intelligence-platform-4t7w.onrender.com"
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "raw" / "Telco-Customer-Churn.csv"
